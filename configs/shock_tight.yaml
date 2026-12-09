@@ -1,0 +1,20 @@
+# H100 us-east shock (the baseline shock block) at a smaller step and a
+# tighter corridor than the memo's starting κ=4, λ=2. Synthetic.
+
+base_config: baseline.yaml
+mode: cross
+report: shock
+horizon_days: 4
+output_dir: out/shock_tight
+
+overrides:
+  controller.lambda_cap: 1.5
+  # Keep this grid on the unboosted reserve. Baseline now uses a conditional boost.
+  market.floor_boost_mode: static
+  market.floor_boost: 1.0
+
+axes:
+  - path: controller.delta
+    values: [0.025, 0.05]
+  - path: controller.kappa
+    values: [2.0, 3.0]

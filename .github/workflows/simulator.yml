@@ -1,0 +1,19 @@
+name: Simulator
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the simulator and check its model invariants
+        run: |
+          python3 -m venv "$RUNNER_TEMP/simulator"
+          "$RUNNER_TEMP/simulator/bin/python" -m pip install '.[dev]'
+          "$RUNNER_TEMP/simulator/bin/python" -m pytest tests

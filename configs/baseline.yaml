@@ -1,0 +1,128 @@
+# Synthetic baseline. Hardware inputs live in classes.yaml (memo §2 planning
+# figures, not measured Fyber prices). Demand, herds, and the shock are invented.
+
+label: baseline
+seed: 5547
+days: 3
+output_dir: out/baseline
+classes_file: classes.yaml
+
+active_classes:
+  - h100_80gb
+  - rtx_5090
+  - jetson_agx_orin_64
+
+regions:
+  - us-east
+  - eu-west
+
+market:
+  round_minutes: 15
+  day_ahead_share: 0.75
+  share_cap: 0.25
+  tip_cap: 0.10
+  max_passes: 50
+  smoothing_alpha: 0.3
+  hysteresis: 0.05
+  thin_pool_hosts: 3
+  take: 0.08
+  # Conditional cost multiple, applied before the take gross-up.
+  # reserve = floor × boost(u) / (1 − take). b_max while a 24-hour trailing
+  # mean of real-time utilization is at or below u_low, fading to 1.0 by u_high.
+  # Static mode (or infinite thresholds) keeps a constant floor_boost.
+  floor_boost: 1.3
+  floor_boost_mode: conditional
+  boost_u_low: 0.35
+  boost_u_high: 0.55
+  boost_window_hours: 24
+  boost_hysteresis: 0.03
+  boost_smooth: 0.25
+  boost_on_thin_supply: true
+  # One re-clear so a renter can move back up a rung. Default market rule.
+  day_ahead_upgrade: true
+
+controller:
+  # Tight corridor from the shock grid: small step, κ = 3, λ = 1.5.
+  delta: 0.025
+  target_util: 0.70
+  kappa: 3.0
+  lambda_cap: 1.5
+
+token:
+  take: 0.12
+  # Scenario parameters. Not a measured prefill or decode rate.
+  synthetic_prefill_tokens_per_s: 1000
+  synthetic_decode_tokens_per_s: 250
+  u_batch: 0.50
+
+hosts:
+  initial:
+    h100_80gb: {us-east: 48, eu-west: 36}
+    rtx_5090: {us-east: 40, eu-west: 28}
+    # us-east Jetson starts below N, so its real-time base stays at reserve.
+    jetson_agx_orin_64: {us-east: 2, eu-west: 20}
+  entry_margin: 0.15
+  exit_below_floor_days: 2
+  entry_probability: 0.35
+  exit_probability: 0.35
+  max_per_pool: 80
+  min_per_pool: 1
+
+renters:
+  per_region: 80
+  class_weights:
+    h100_80gb: 0.34
+    rtx_5090: 0.40
+    jetson_agx_orin_64: 0.26
+  ladder_probs: [0.35, 0.45, 0.20]
+  max_price_median_multiple: 1.55
+  max_price_sigma: 0.35
+  lower_rung_decay: 0.72
+  day_ahead_fraction: 0.45
+  realtime_fraction: 0.75
+  p_base: 0.55
+  # Effective real-time load at the unboosted reserve, after the willingness
+  # screen. Aimed at nominal real-time hosts plus a residual of unsold
+  # day-ahead, so controller pools are not stuck below U* for lack of demand.
+  # Constant-elasticity willingness (Pareto tail above the reference reserve)
+  # is the baseline curve; logistic is available via elasticity_curve.
+  demand_mode: elastic
+  elasticity_curve: constant
+  elasticity: medium
+  load_basis: expected_rt
+  da_unsold_residual: 0.20
+  rt_target_load: 1.08
+  da_target_load: 1.10
+  diurnal_amplitude: 0.40
+  diurnal_peak_hour: 16
+  herd_fraction: 0.30
+  herd_max_multiple: 1.35
+  herd_fallback_fraction_of_max: 0.92
+  pain_fraction: 0.50
+  pain_jitter: 0.04
+  whale_per_region: 1
+  whale_class: h100_80gb
+  whale_fraction_of_supply: 0.45
+  identical_cohort: 8
+  identical_class: h100_80gb
+  identical_region: us-east
+  identical_multiple: 2.5
+  tip_probability: 0.35
+  tip_fraction_of_base_guess: 0.08
+  public_fallback_fraction: 0.35
+  tier_weights:
+    any: 0.70
+    silver: 0.20
+    gold: 0.10
+
+public_fallback:
+  enabled: true
+  # Synthetic published spread. Not a host floor and not a measured route.
+  price_per_hour: 0.05
+
+shock:
+  start_fraction: 0.45
+  duration_hours: 8
+  multiplier: 2.4
+  class_id: h100_80gb
+  region: us-east

@@ -1,0 +1,18 @@
+# Crossed grid: static floor boost × named demand elasticity.
+# Horizon matches the baseline. Every row is synthetic.
+
+base_config: baseline.yaml
+mode: cross
+report: boost
+horizon_days: 3
+output_dir: out/boost_elasticity
+
+# This grid is the constant multiple. Baseline now defaults to conditional.
+overrides:
+  market.floor_boost_mode: static
+
+axes:
+  - path: market.floor_boost
+    values: [1.0, 1.25, 1.5]
+  - path: renters.elasticity
+    values: [low, medium, high]

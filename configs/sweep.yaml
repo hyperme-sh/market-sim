@@ -1,0 +1,22 @@
+# One-at-a-time grid around configs/baseline.yaml.
+# Values are the memo's starting points (δ, U*, day-ahead split, tip cap,
+# round length, thin-pool N). Horizon is shorter than the baseline so the
+# grid stays local. Still synthetic.
+
+base_config: baseline.yaml
+horizon_days: 2
+output_dir: out/sweep
+
+parameters:
+  - path: controller.delta
+    values: [0.025, 0.05, 0.10]
+  - path: controller.target_util
+    values: [0.60, 0.70, 0.80]
+  - path: market.day_ahead_share
+    values: [0.50, 0.75, 0.90]
+  - path: market.tip_cap
+    values: [0.10, 0.0]
+  - path: market.round_minutes
+    values: [5, 15, 60]
+  - path: market.thin_pool_hosts
+    values: [1, 3, 6]

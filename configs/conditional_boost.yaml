@@ -1,0 +1,50 @@
+# Conditional floor boost on the thin-launch book and the thick baseline.
+# Every row is simulated from synthetic demand. Horizon is 3 days.
+# Controller defaults: δ = 0.025, κ = 3, λ = 1.5, day-ahead upgrade on.
+# Elasticity is constant-elasticity on both books so the comparison is
+# the population, not the willingness family.
+
+base_config: baseline.yaml
+report: conditional_boost
+horizon_days: 3
+output_dir: out/conditional_boost
+
+books:
+  - name: thick
+    config: baseline.yaml
+  - name: thin
+    config: thin_launch.yaml
+
+overrides:
+  controller.delta: 0.025
+  controller.kappa: 3.0
+  controller.lambda_cap: 1.5
+  market.day_ahead_upgrade: true
+  market.floor_boost_mode: conditional
+  market.boost_on_thin_supply: true
+  market.boost_window_hours: 24
+  market.boost_hysteresis: 0.03
+  market.boost_smooth: 0.25
+  renters.demand_mode: elastic
+  renters.elasticity_curve: constant
+
+axes:
+  - path: market.floor_boost
+    values: [1.0, 1.3, 1.5]
+  - path: renters.elasticity
+    values: [low, medium, high]
+  - id: band
+    sets:
+      - market.boost_u_low: 0.35
+        market.boost_u_high: 0.55
+      - market.boost_u_low: 0.45
+        market.boost_u_high: 0.65
+
+comparisons:
+  - name: static_1.5
+    overrides:
+      market.floor_boost_mode: static
+      market.floor_boost: 1.5
+    axes:
+      - path: renters.elasticity
+        values: [low, medium, high]

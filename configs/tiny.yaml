@@ -1,0 +1,95 @@
+# Short deterministic scenario used by tests. Same rules as the baseline,
+# smaller population. Synthetic.
+
+label: tiny
+seed: 7
+days: 1
+output_dir: out/tiny
+classes_file: classes.yaml
+
+active_classes:
+  - h100_80gb
+  - rtx_5090
+
+regions:
+  - us-east
+
+market:
+  round_minutes: 60
+  day_ahead_share: 0.5
+  share_cap: 0.25
+  tip_cap: 0.10
+  max_passes: 50
+  smoothing_alpha: 0.4
+  hysteresis: 0.05
+  thin_pool_hosts: 3
+  take: 0.08
+
+controller:
+  delta: 0.10
+  target_util: 0.70
+  kappa: 4.0
+  lambda_cap: 2.0
+
+token:
+  take: 0.12
+  synthetic_prefill_tokens_per_s: 1000
+  synthetic_decode_tokens_per_s: 250
+  u_batch: 0.50
+
+hosts:
+  initial:
+    h100_80gb: {us-east: 8}
+    rtx_5090: {us-east: 2}
+  entry_margin: 0.15
+  exit_below_floor_days: 2
+  entry_probability: 0.0
+  exit_probability: 0.0
+  max_per_pool: 20
+  min_per_pool: 1
+
+renters:
+  per_region: 16
+  class_weights:
+    h100_80gb: 0.6
+    rtx_5090: 0.4
+  ladder_probs: [0.5, 0.5]
+  max_price_median_multiple: 1.6
+  max_price_sigma: 0.3
+  lower_rung_decay: 0.7
+  day_ahead_fraction: 0.5
+  realtime_fraction: 0.8
+  p_base: 0.55
+  rt_target_load: 0.9
+  da_target_load: 1.0
+  diurnal_amplitude: 0.3
+  diurnal_peak_hour: 16
+  herd_fraction: 0.25
+  herd_max_multiple: 1.4
+  herd_fallback_fraction_of_max: 0.9
+  pain_fraction: 0.4
+  pain_jitter: 0.03
+  whale_per_region: 1
+  whale_class: h100_80gb
+  whale_fraction_of_supply: 0.4
+  identical_cohort: 4
+  identical_class: h100_80gb
+  identical_region: us-east
+  identical_multiple: 3.0
+  tip_probability: 0.3
+  tip_fraction_of_base_guess: 0.05
+  public_fallback_fraction: 0.2
+  tier_weights:
+    any: 0.8
+    silver: 0.2
+
+public_fallback:
+  enabled: true
+  price_per_hour: 0.05
+
+shock:
+  start_fraction: 0.4
+  duration_hours: 3
+  multiplier: 2.0
+  class_id: h100_80gb
+  region: us-east
