@@ -6,6 +6,7 @@ scenario's input parameters, not measurements.
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import matplotlib
@@ -513,7 +514,7 @@ def _plot_conditional(table: pd.DataFrame, out_dir: Path) -> None:
 
 
 def _fmt(label: str, value) -> str:
-    if value is None or (isinstance(value, float) and value != value):
+    if value is None or (isinstance(value, float) and math.isnan(value)):
         rendered = "n/a"
     elif isinstance(value, float):
         rendered = f"{value:.4f}"
@@ -530,7 +531,7 @@ def _markdown_table(frame: pd.DataFrame) -> str:
         for column in headers:
             value = row[column]
             if isinstance(value, float):
-                cells.append("n/a" if value != value else f"{value:.4f}")
+                cells.append("n/a" if math.isnan(value) else f"{value:.4f}")
             else:
                 cells.append(str(value))
         rows.append("| " + " | ".join(cells) + " |")

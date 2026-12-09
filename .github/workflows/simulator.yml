@@ -15,5 +15,5 @@ jobs:
       - name: Build the simulator and check its model invariants
         run: |
           python3 -m venv "$RUNNER_TEMP/simulator"
-          "$RUNNER_TEMP/simulator/bin/python" -m pip install '.[dev]'
+          "$RUNNER_TEMP/simulator/bin/python" -m pip install -c requirements.txt '.[dev]'
           "$RUNNER_TEMP/simulator/bin/python" -m pytest tests

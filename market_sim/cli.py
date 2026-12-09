@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from market_sim.config import load_config
+from market_sim.config import configured_path, load_config
 from market_sim.report import DISCLAIMER, write_run_outputs, write_sweep_outputs
 from market_sim.simulate import run_scenario
 from market_sim.sweep import load_sweep, run_sweep
@@ -27,14 +27,14 @@ def main(argv: list[str] | None = None) -> None:
     print(DISCLAIMER)
     if args.command == "run":
         cfg = load_config(args.config)
-        out = Path(args.out or cfg.get("output_dir", "out/run"))
+        out = Path(args.out) if args.out else configured_path(Path.cwd(), cfg.get("output_dir", "out/run"))
         result = run_scenario(cfg)
         write_run_outputs(result, out)
         _print_metrics(result.metrics)
         print(f"Wrote {out}")
     elif args.command == "sweep":
         spec, base = load_sweep(args.config)
-        out = Path(args.out or spec.get("output_dir", "out/sweep"))
+        out = Path(args.out) if args.out else configured_path(Path.cwd(), spec.get("output_dir", "out/sweep"))
         table, by_class = run_sweep(spec, base)
         write_sweep_outputs(
             table,

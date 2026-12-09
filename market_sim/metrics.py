@@ -410,7 +410,7 @@ def _boost_stability(
         if not np.isfinite(u_high):
             continue
         trail = ordered["util_trail"].to_numpy(dtype=float)
-        crossed = np.where(np.isfinite(trail) & (trail >= u_high))[0]
+        crossed = np.flatnonzero(np.isfinite(trail) & (trail >= u_high))
         if crossed.size == 0:
             continue
         start_i = int(crossed[0])

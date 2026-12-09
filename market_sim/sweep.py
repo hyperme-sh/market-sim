@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from market_sim.config import load_config, load_yaml, with_overrides
+from market_sim.config import configured_path, load_config, load_yaml, with_overrides
 from market_sim.simulate import run_scenario
 
 METRIC_COLUMNS = [
@@ -57,9 +57,7 @@ def load_sweep(path: str | Path) -> tuple[dict, dict]:
     path = Path(path)
     spec = load_yaml(path)
     spec["_sweep_dir"] = str(path.parent)
-    base_file = Path(spec["base_config"])
-    if not base_file.is_absolute():
-        base_file = path.parent / base_file
+    base_file = configured_path(path.parent, spec["base_config"])
     base = load_config(base_file)
     if "horizon_days" in spec:
         base["days"] = int(spec["horizon_days"])
@@ -183,9 +181,7 @@ def _load_books(spec: dict, base: dict) -> list[tuple[str, dict]]:
     root = Path(spec.get("_sweep_dir", "."))
     loaded: list[tuple[str, dict]] = []
     for book in books:
-        cfg_path = Path(book["config"])
-        if not cfg_path.is_absolute():
-            cfg_path = root / cfg_path
+        cfg_path = configured_path(root, book["config"])
         cfg = load_config(cfg_path)
         if "horizon_days" in spec:
             cfg["days"] = int(spec["horizon_days"])
