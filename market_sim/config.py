@@ -8,6 +8,15 @@ from pathlib import Path
 import yaml
 
 
+def configured_path(root: Path, value: str) -> Path:
+    """Resolve a path from a scenario file within its designated directory."""
+    root = root.resolve()
+    resolved = (root / value).resolve()
+    if not resolved.is_relative_to(root):
+        raise ValueError(f"Configured path must stay within {root}")
+    return resolved
+
+
 def load_yaml(path: Path) -> dict:
     with path.open() as handle:
         data = yaml.safe_load(handle)
@@ -22,9 +31,7 @@ def load_config(path: str | Path) -> dict:
     cfg = load_yaml(path)
     classes_file = cfg.get("classes_file")
     if classes_file:
-        cpath = Path(classes_file)
-        if not cpath.is_absolute():
-            cpath = path.parent / cpath
+        cpath = configured_path(path.parent, classes_file)
         cfg["catalog"] = load_yaml(cpath)
     validate_config(cfg)
     return cfg

@@ -13,7 +13,7 @@ See [model assumptions](docs/memo-mapping.md) for the clearing rules and their i
 Python 3.11+. From the repo root:
 
 ```bash
-python -m pip install -e ".[dev]"
+python -m pip install -c requirements.txt -e ".[dev]"
 ```
 
 `uv` works the same way if you have it: `uv venv && uv pip install -e ".[dev]"`.
@@ -23,6 +23,8 @@ python -m pip install -e ".[dev]"
 ```bash
 python -m market_sim run configs/baseline.yaml
 ```
+
+Configuration references resolve within the selected configuration directory. Configured output directories resolve within the working directory. Pass `--out PATH` to select another destination explicitly.
 
 That writes `out/baseline/`:
 
