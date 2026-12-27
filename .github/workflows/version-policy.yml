@@ -1,4 +1,4 @@
-name: Version authority
+name: Package version
 on:
   pull_request:
   push:
@@ -15,3 +15,4 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/check-version-policy.py
+      - run: python3 scripts/test_version_policy.py
